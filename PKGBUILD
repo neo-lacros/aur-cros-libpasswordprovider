@@ -8,7 +8,7 @@ arch=('x86_64')
 url='https://chromium.googlesource.com/chromiumos/platform2/+/HEAD/libpasswordprovider'
 license=('BSD-3-Clause')
 depends=('cros-libchrome' 'cros-libbrillo' 'gcc-libs' 'glibc' 'keyutils')
-makedepends=('clang' 'cros-common-mk' 'git' 'gn' 'lld' 'llvm' 'compiler-rt' 'ninja' 'pkgconf' 'python')
+makedepends=('clang' 'cros-common-mk' 'git' 'gn' 'lld' 'llvm' 'compiler-rt' 'ninja' 'pkgconf' 'python' 'cros-dbus-client-headers' )
 options=('!lto')
 
 _local_src_dir=""
@@ -56,6 +56,11 @@ prepare() {
 }
 
 build() {
+  # Build images can ship protobuf.pc and protobuf-lite.pc with a Conflicts
+  # rule for identical versions; the conflict is spurious for our builds.
+  export PKG_CONFIG_IGNORE_CONFLICTS=1
+  # libc++ no longer includes <cstring>/<cstdint> transitively.
+  export CXXFLAGS="${CXXFLAGS:-} -include cstring -include cstdint"
   cd "${srcdir}/work"
   export CC=clang
   export CXX=clang++
